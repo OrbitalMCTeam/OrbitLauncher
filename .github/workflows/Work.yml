@@ -3,6 +3,10 @@ name: Generate and Commit Mojo Release Next JKS
 on:
   workflow_dispatch:
     inputs:
+      key_alias:
+        description: 'Key Alias'
+        required: true
+        default: 'mojo_release'
       dname:
         description: 'Distinguished Name (e.g., CN=Name, OU=Unit, O=Org, L=City, ST=State, C=IN)'
         required: true
@@ -30,19 +34,15 @@ jobs:
           distribution: 'temurin'
 
       - name: Generate app_mojo/mojo_release_next.jks
-        env:
-          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
-          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
-          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
           keytool -genkeypair -v \
             -keystore app_mojo/mojo_release_next.jks \
             -keyalg RSA \
             -keysize 2048 \
             -validity ${{ github.event.inputs.validity_days }} \
-            -alias "$KEY_ALIAS" \
-            -storepass "$KEYSTORE_PASSWORD" \
-            -keypass "$KEY_PASSWORD" \
+            -alias "${{ github.event.inputs.key_alias }}" \
+            -storepass "SNK5803" \
+            -keypass "SNK5803" \
             -dname "${{ github.event.inputs.dname }}"
 
       - name: Commit and push JKS to repository
